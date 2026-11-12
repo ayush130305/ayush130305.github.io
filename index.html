@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ayush Jain</title>
+<meta name="description" content="Ayush Jain: RTL design, verification and FPGA engineer. Silicon, interface IP, RISC-V and FPGA systems.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky identity rail on the left; right side swaps between the home (drawn cards + index) and full case studies */
+:root{
+  --bg:#f8f9f6; --fg:#1d2422; --muted:#78817c; --faint:#c7cdc8; --line:#e4e8e3; --panel:#eef2ee; --accent:#b8862b;
+  --m1:#4a78c8; --poly:#cf5b4a; --diff:#4c9a6c; --grid:rgba(29,36,34,.10);
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.todo{display:inline-block;font:400 11.5px/1.5 var(--mono);color:var(--accent);border:1px dashed var(--accent);border-radius:6px;padding:3px 8px;background:var(--bg)}
+.todo::before{content:"TO FILL · "}
+
+.shell{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:300px minmax(0,1fr);gap:72px;padding-block:80px 120px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+
+/* Rail */
+aside{position:sticky;top:calc(80px + env(safe-area-inset-top,0px));align-self:start;display:flex;flex-direction:column;gap:28px}
+.mark{width:40px;height:40px;color:var(--fg);display:block}
+aside h1{font-weight:600;font-size:34px;line-height:1.05;letter-spacing:-.035em;margin:0}
+.tag{color:var(--muted);margin:10px 0 0;font-size:15px;line-height:1.5;text-wrap:pretty}
+.status{display:inline-flex;align-items:center;gap:8px;font:400 12.5px/1 var(--mono);color:var(--muted)}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+nav.toc{display:flex;flex-direction:column;gap:2px;font:400 13px/1 var(--mono)}
+nav.toc a{color:var(--muted);padding:7px 0;display:flex;align-items:center;gap:10px;transition:color .15s;min-height:32px}
+nav.toc a::before{content:"";width:14px;height:1px;background:var(--faint);transition:width .2s,background .2s}
+nav.toc a:hover,nav.toc a[aria-current="true"]{color:var(--fg)}
+nav.toc a:hover::before,nav.toc a[aria-current="true"]::before{width:28px;background:var(--fg)}
+.ext{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:500 13px/1 var(--sans);padding:11px 14px;border-radius:8px;border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;transition:border-color .15s,opacity .15s;min-height:40px}
+.btn:hover{border-color:var(--fg)}
+.btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn.primary:hover{opacity:.88}
+
+/* Main */
+main{min-width:0;display:flex;flex-direction:column;gap:96px}
+.lede{font-size:clamp(22px,2.4vw,28px);line-height:1.35;letter-spacing:-.02em;font-weight:500;margin:0;max-width:30ch;text-wrap:balance}
+.lede em{font-style:normal;color:var(--muted)}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:44px;padding-top:24px;border-top:1px solid var(--line)}
+.numbers b{display:block;font-weight:600;font-size:26px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.numbers span{font:400 12px/1.4 var(--mono);color:var(--muted)}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 24px;display:flex;justify-content:space-between;gap:16px}
+.eyebrow>span:first-child::before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;background:var(--accent);vertical-align:0}
+.numbers>div{border-left:2px solid var(--m1);padding-left:12px}
+.numbers>div:nth-child(2){border-color:var(--poly)}.numbers>div:nth-child(3){border-color:var(--diff)}.numbers>div:nth-child(4){border-color:var(--accent)}
+
+/* Drawn cards */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);transition:border-color .2s,transform .2s}
+.card:hover{border-color:color-mix(in srgb,var(--fg) 35%,var(--line));transform:translateY(-2px)}
+.art{position:relative;aspect-ratio:16/8;max-width:100%;background-color:var(--panel);background-image:radial-gradient(var(--grid) 1px,transparent 1.3px);background-size:12px 12px;display:grid;place-items:center;color:var(--fg)}
+.art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--m1) 0 25%,var(--poly) 25% 50%,var(--diff) 50% 75%,var(--accent) 75% 100%)}
+.art svg{width:100%;height:100%;display:block}
+.art .ac,.dgm .ac{stroke:var(--accent)}
+.art .af{fill:var(--accent)}
+.art .mu{stroke:var(--m1);stroke-opacity:.45}
+.cbody{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cmeta{display:flex;justify-content:space-between;gap:12px;font:400 12px/1.4 var(--mono);color:var(--muted)}
+.cmeta .st{color:var(--accent)}
+.card h3{font-weight:600;font-size:18px;letter-spacing:-.02em;margin:2px 0 0;line-height:1.3}
+.card h3 a::after{content:"";position:absolute;inset:0}
+.card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px;align-items:center}
+.chips span{font:400 11.5px/1 var(--mono);color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:999px}
+.chips .cs{margin-left:auto;border:0;padding:0;color:var(--accent);font:500 12px/1 var(--mono);transition:transform .15s}
+.card:hover .chips .cs{transform:translateX(3px)}
+
+/* Index */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.filters button{font:400 12.5px/1 var(--mono);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;padding:10px 13px;cursor:pointer;transition:all .15s}
+.filters button:hover{color:var(--fg);border-color:var(--fg)}
+.filters button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.index{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;padding:20px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row h4{margin:0;font-weight:600;font-size:16px;letter-spacing:-.015em}
+.row h4 a{background:linear-gradient(var(--fg),var(--fg)) 0 100%/0 1px no-repeat;transition:background-size .25s}
+.row h4 a:hover{background-size:100% 1px}
+.row h4 .arr{color:var(--accent);font-weight:400;margin-left:4px}
+.row .where{font:400 12px/1.4 var(--mono);color:var(--muted);text-align:right;white-space:nowrap}
+.row p{grid-column:1/-1;margin:0;color:var(--muted);font-size:14.5px;max-width:68ch}
+
+/* About */
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.list li b{font-weight:500}
+.list li>span{font:400 12.5px/1.6 var(--mono);color:var(--muted);text-align:right}
+.list a{color:var(--accent)}
+.tools{display:flex;flex-direction:column;gap:14px;margin:0}
+.tools div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;font-size:14.5px}
+.tools dt{font:400 12px/1.8 var(--mono);color:var(--muted)}
+.tools dd{margin:0}
+footer{font:400 12px/1.6 var(--mono);color:var(--faint);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* Case study */
+.back{font:400 13px/1 var(--mono);color:var(--muted);display:inline-flex;align-items:center;gap:8px;min-height:36px;transition:color .15s}
+.back:hover{color:var(--fg)}
+.cs-top{display:flex;flex-direction:column;gap:18px}
+.cs-kicker{font:400 12px/1.4 var(--mono);color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+.cs-title{font-weight:600;font-size:clamp(30px,3.6vw,40px);line-height:1.08;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.cs-out{font-size:clamp(18px,1.9vw,21px);line-height:1.45;letter-spacing:-.01em;color:var(--muted);margin:0;max-width:44ch;text-wrap:pretty}
+.cs-art{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cs-art .art{border-bottom:0;aspect-ratio:16/7}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0;padding-top:20px;border-top:1px solid var(--line)}
+.meta>div,.glance>div{min-width:0}
+.meta dt,.glance dt{font:400 12px/1.4 var(--mono);color:var(--muted)}
+.meta dd{margin:6px 0 0;font-size:14.5px}
+.glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0}
+.glance>div{background:var(--panel);border-radius:12px;padding:18px 20px}
+.glance dt{color:var(--accent)}
+.glance dd{margin:8px 0 0;font-size:15px}
+.dgm{background-color:var(--panel);background-image:radial-gradient(var(--grid) 1px,transparent 1.3px);background-size:12px 12px;border:1px solid var(--line);border-radius:14px;padding:24px;margin:0}
+.dg-wrap{overflow-x:auto}
+.dg-v{display:none}
+.dgm figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.legend{display:flex;gap:16px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:8px;font:400 12px/1.4 var(--mono)}
+.legend i{width:14px;height:10px;border-radius:3px;background:var(--bg);border:1.5px solid var(--accent)}
+.legend i.x{border:1px solid var(--fg)}
+.nar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 32px;padding:22px 0;border-bottom:1px solid var(--line)}
+.nar:last-child{border-bottom:0}
+.nar>span{font:400 12px/1.9 var(--mono);color:var(--muted)}
+.nar p{margin:0;max-width:66ch}
+.dec{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;max-width:66ch}
+.dec li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px}
+.dec li b{font:500 12px/1.9 var(--mono);color:var(--accent)}
+.evid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fig{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;margin:0;min-width:0}
+.fig .k{font:400 12px/1.4 var(--mono);color:var(--muted)}
+.fig p{margin:0;font-size:14.5px}
+.fig .todo{align-self:flex-start}
+.pn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pn a{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;transition:border-color .2s}
+.pn a:hover{border-color:var(--fg)}
+.pn a:last-child{text-align:right}
+.pn .k{font:400 12px/1.4 var(--mono);color:var(--muted)}
+.pn .t{font-weight:600;font-size:17px;letter-spacing:-.015em}
+
+@media (max-width:920px){
+  .shell{grid-template-columns:1fr;gap:56px;padding-block:48px 80px}
+  aside{position:static}
+  nav.toc{display:none}
+  .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .shell{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+  .cards,.split,.glance,.evid,.pn{grid-template-columns:1fr}
+  .pn a:last-child{text-align:left}
+  .numbers{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}
+  main{gap:72px}
+  .nar{grid-template-columns:1fr}
+  .dgm{padding:18px}
+  .dg-h{display:none}.dg-v{display:block}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<aside>
+  <a href="#home" aria-label="Home"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <rect x="9" y="9" width="22" height="22" rx="3" stroke="currentColor" stroke-width="2"/>
+    <rect x="15" y="15" width="10" height="10" rx="1" fill="var(--accent)"/>
+    <path d="M14 4v5M20 4v5M26 4v5M14 31v5M20 31v5M26 31v5M4 14h5M4 20h5M4 26h5M31 14h5M31 20h5M31 26h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </svg></a>
+  <div>
+    <h1>Ayush Jain</h1>
+    <p class="tag">RTL and FPGA engineer. FPGA Developer Intern, final-year EXTC (VLSI Honours) at DJSCE Mumbai.</p>
+  </div>
+  <span class="status"><i></i>Graduating May 2027</span>
+  <nav class="toc" aria-label="Sections">
+    <a href="#home" data-r="home">Featured</a>
+    <a href="#more-work" data-r="more-work">More work</a>
+    <a href="#about" data-r="about">About &amp; contact</a>
+  </nav>
+  <div class="ext">
+    <a class="btn primary" href="https://github.com/ayush130305" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="btn" href="#about">Contact</a>
+  </div>
+</aside>
+
+<main id="app"></main>
+</div>
+
+<script>
+/* ===================== DATA — edit content here, layout lives below ===================== */
+const PROFILE = {
+  github: "https://github.com/ayush130305",
+  email: "ayushbjain2005@gmail.com",
+  linkedin: "https://www.linkedin.com/in/ayushbjain/",
+  resume: "Ayush_Jain_Resume.pdf",
+  location: "Mumbai, India"
+};
+
+/* Line drawings for the cards (viewBox 0 0 320 160). currentColor = ink, .ac/.af = accent, .mu = faint */
+const ART = {
+  chip:`<rect x="110" y="30" width="100" height="100" rx="6" stroke="currentColor" stroke-width="1.5"/><rect x="130" y="50" width="60" height="60" rx="2" class="af" opacity=".14"/><rect x="130" y="50" width="60" height="60" rx="2" class="ac" stroke-width="1.5"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M125 30v-12M140 30v-12M155 30v-12M170 30v-12M185 30v-12M200 30v-12M125 130v12M140 130v12M155 130v12M170 130v12M185 130v12M200 130v12M110 45h-12M110 60h-12M110 75h-12M110 90h-12M110 105h-12M110 120h-12M210 45h12M210 60h12M210 75h12M210 90h12M210 105h12M210 120h12"/></g><text x="160" y="84" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10" fill="currentColor">ACC4</text>`,
+  wave:`<text x="34" y="58" font-family="Geist Mono, monospace" font-size="10" fill="currentColor" opacity=".6">SCL</text><text x="34" y="108" font-family="Geist Mono, monospace" font-size="10" fill="currentColor" opacity=".6">SDA</text><path d="M64 64h20v-16h18v16h18v-16h18v16h18v-16h18v16h18v-16h18v16h18v-16h18v16h28" stroke="currentColor" stroke-width="1.5"/><path d="M64 98h12l6-14h30l6 14h24l6-14h18l6 14h30l6-14h42l6 14h30" class="ac" stroke-width="1.5"/><path d="M64 114h12l6-16" class="mu" stroke-width="1" stroke-dasharray="2 3"/>`,
+  flash:`<rect x="40" y="56" width="70" height="48" rx="4" stroke="currentColor" stroke-width="1.5"/><text x="75" y="84" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10" fill="currentColor">CPU</text><rect x="210" y="40" width="70" height="80" rx="4" stroke="currentColor" stroke-width="1.5"/><g class="ac" stroke-width="1.5"><path d="M220 56h50M220 68h50M220 80h50M220 92h50M220 104h50"/></g><path d="M110 72h100M110 88h100" stroke="currentColor" stroke-width="1.5"/><path d="M200 66l10 6-10 6M120 82l-10 6 10 6" stroke="currentColor" stroke-width="1.5"/><text x="160" y="64" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9" fill="currentColor" opacity=".6">AXI4-LITE</text><text x="160" y="104" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9" fill="currentColor" opacity=".6">XIP · QSPI</text>`,
+  core:`<rect x="104" y="34" width="112" height="92" rx="6" stroke="currentColor" stroke-width="1.5"/><text x="160" y="56" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10" fill="currentColor">RV32I</text><g class="ac" stroke-width="1.5"><rect x="118" y="68" width="10" height="10" rx="1"/><rect x="132" y="68" width="10" height="10" rx="1"/><rect x="146" y="68" width="10" height="10" rx="1"/><rect x="160" y="68" width="10" height="10" rx="1"/><rect x="174" y="68" width="10" height="10" rx="1"/><rect x="188" y="68" width="10" height="10" rx="1"/></g><g class="af"><rect x="132" y="68" width="10" height="10" rx="1"/><rect x="174" y="68" width="10" height="10" rx="1"/></g><path d="M118 98h80M118 108h56" class="mu" stroke-width="1.5"/><rect x="28" y="64" width="50" height="32" rx="4" stroke="currentColor" stroke-width="1.5"/><text x="53" y="84" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9" fill="currentColor">FLASH</text><rect x="242" y="64" width="50" height="32" rx="4" stroke="currentColor" stroke-width="1.5"/><text x="267" y="84" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9" fill="currentColor">I/O</text><path d="M78 80h26M216 80h26" stroke="currentColor" stroke-width="1.5"/><path d="M98 76l6 4-6 4M236 76l6 4-6 4" stroke="currentColor" stroke-width="1.5"/>`,
+  squeeze:`<g stroke="currentColor" stroke-width="1.5"><rect x="44" y="42" width="88" height="14" rx="2"/><rect x="44" y="62" width="88" height="14" rx="2"/><rect x="44" y="82" width="88" height="14" rx="2"/><rect x="44" y="102" width="88" height="14" rx="2"/></g><path d="M146 80h28" stroke="currentColor" stroke-width="1.5"/><path d="M168 75l6 5-6 5" stroke="currentColor" stroke-width="1.5"/><text x="160" y="70" text-anchor="middle" font-family="Geist Mono, monospace" font-size="9" fill="currentColor" opacity=".6">LZSS</text><g class="ac" stroke-width="1.5"><rect x="188" y="42" width="46" height="14" rx="2"/><rect x="188" y="62" width="30" height="14" rx="2"/><rect x="188" y="82" width="56" height="14" rx="2"/><rect x="188" y="102" width="22" height="14" rx="2"/></g><g class="af" opacity=".14"><rect x="188" y="42" width="46" height="14" rx="2"/><rect x="188" y="62" width="30" height="14" rx="2"/><rect x="188" y="82" width="56" height="14" rx="2"/><rect x="188" y="102" width="22" height="14" rx="2"/></g><path d="M262 42v74" class="mu" stroke-width="1" stroke-dasharray="2 3"/>`,
+  link:`<rect x="44" y="50" width="80" height="60" rx="6" stroke="currentColor" stroke-width="1.5"/><text x="84" y="84" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10" fill="currentColor">RP2350</text><rect x="196" y="50" width="80" height="60" rx="6" stroke="currentColor" stroke-width="1.5"/><text x="236" y="84" text-anchor="middle" font-family="Geist Mono, monospace" font-size="10" fill="currentColor">TRION</text><g class="ac" stroke-width="1.5"><path d="M124 64h72M124 72h72M124 80h72M124 88h72"/></g><path d="M124 96h72" class="mu" stroke-width="1.5"/><g class="af"><circle cx="146" cy="64" r="2.5"/><circle cx="170" cy="72" r="2.5"/><circle cx="158" cy="80" r="2.5"/><circle cx="182" cy="88" r="2.5"/></g>`,
+  net:`<g class="mu" stroke-width="1"><path d="M90 40L160 52M90 40L160 80M90 40L160 108M90 80L160 52M90 80L160 80M90 80L160 108M90 120L160 52M90 120L160 80M90 120L160 108"/><path d="M160 52L230 66M160 52L230 94M160 80L230 66M160 80L230 94M160 108L230 66M160 108L230 94"/></g><path d="M90 80L160 52L230 66" class="ac" stroke-width="1.5"/><g stroke="currentColor" stroke-width="1.5" fill="var(--bg)"><circle cx="90" cy="40" r="6"/><circle cx="90" cy="80" r="6"/><circle cx="90" cy="120" r="6"/><circle cx="160" cy="80" r="6"/><circle cx="160" cy="108" r="6"/><circle cx="230" cy="94" r="6"/></g><g class="af"><circle cx="160" cy="52" r="6"/><circle cx="230" cy="66" r="6"/></g>`,
+  handheld:`<rect x="118" y="18" width="84" height="124" rx="10" stroke="currentColor" stroke-width="1.5"/><rect x="130" y="30" width="60" height="48" rx="2" class="ac" stroke-width="1.5"/><g class="af" opacity=".85"><rect x="146" y="58" width="6" height="6"/><rect x="152" y="58" width="6" height="6"/><rect x="158" y="58" width="6" height="6"/><rect x="152" y="52" width="6" height="6"/><rect x="170" y="40" width="6" height="6"/><rect x="170" y="46" width="6" height="6"/></g><path d="M140 104h12M146 98v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="176" cy="108" r="4" stroke="currentColor" stroke-width="1.5"/><circle cx="186" cy="100" r="4" stroke="currentColor" stroke-width="1.5"/>`
+};
+
+/* Featured cards. Projects with a `cs` object get a full case-study page. */
+const FEATURED = [
+  { slug:"acc4cpu", art:"chip", title:"acc4cpu", where:"SCL 1.2 µm · eChipHub", status:"Submitted",
+    summary:"A 4-bit accumulator CPU in Verilog, taken through an open-source RTL-to-GDSII flow and submitted for tape-out as Silicon No. OS0084.",
+    tags:["Verilog","RTL-to-GDSII","Tape-out"] },
+
+  { slug:"i3c-controller", art:"wave", title:"I3C controller", where:"MIPI I3C · Internship", status:"With DV",
+    summary:"Controller-role I3C IP that also speaks legacy I2C. SDR and HDR-DDR, dynamic addressing, core CCCs and in-band interrupts behind an HCI register map and AXI4-Lite.",
+    tags:["SystemVerilog","cocotb","AXI4-Lite"],
+    cs:{
+      outcome:"Designed and verified an I3C controller that drives I3C and legacy I2C devices on the same bus, from protocol engine to AXI4-Lite register interface.",
+      role:"RTL design, cocotb verification, board bring-up", dates:"Sep – Oct 2026", context:"Internship, reviewed by the engineering lead",
+      diagram:[{t:"CPU",s:"AXI4-Lite master"},{t:"HCI registers",s:"MIPI HCI + AXI4-Lite",hi:1},{t:"Protocol engine",s:"SDR · HDR-DDR · IBI",hi:1},{t:"Bus pins",s:"SCL · SDA",hi:1},{t:"Targets",s:"I3C + legacy I2C"}],
+      caption:"The controller sits between an AXI4-Lite CPU bus and a shared two-wire bus carrying both I3C and I2C targets.",
+      glance:{
+        challenge:"Support I3C SDR, HDR-DDR and legacy I2C Fm/Fm+ targets on one shared bus while following MIPI throughout.",
+        contribution:"Protocol engine, MIPI HCI register interface with AXI4-Lite wrapper, cocotb test suite and Vaaman bring-up files.",
+        result:"Full feature set including HDR-DDR passing in simulation; SDR verified on hardware with two real sensors; handed to DV.",
+        stack:"SystemVerilog · cocotb · Icarus Verilog · Vaaman FPGA board"},
+      constraints:"MIPI is the team standard, so every behaviour and register follows the spec. The controller shares the bus with legacy I2C devices at Fm and Fm+ speeds. The first release covers the controller role only; secondary-controller and target roles are out of scope.",
+      decisions:[
+        "Built in stages: a protocol engine with valid/ready streams first, then the HCI register interface and AXI4-Lite wrapper together, then HDR-DDR. Each stage went up as its own reviewed change.",
+        "Kept the brief's 0–7 response error codes for the first release and moved to MIPI HCI error codes with the register interface.",
+        "Replaced package enums with localparams after Icarus rejected them, so the RTL stays portable across simulators."],
+      implementation:"SDR transfers, ENTDAA dynamic address assignment, the core CCC set (RSTDAA, SETDASA, ENEC/DISEC, GETBCR, GETDCR, GETPID), in-band interrupts and HDR-DDR. Core RTL, simulation and documentation stay separate from board-specific files so the IP drops into other designs cleanly.",
+      verification:"Every feature is covered by cocotb tests in a single simulator. On hardware, the SDR path was brought up on the Vaaman board against a BMI323 IMU and a P3T1755 temperature sensor, both SDR-only parts. HDR-DDR is verified in simulation.",
+      result:"The IP is with the design verification team, who receive it as a black box with an interface-level README.",
+      evidence:[
+        {k:"Hardware",t:"SDR transfers on Vaaman with BMI323 and P3T1755 sensors.",todo:"Add a logic-analyser capture or photo of the setup"},
+        {k:"Simulation",todo:"Add an HDR-DDR waveform with labelled phases"},
+        {k:"Resources",todo:"Add LUT / FF utilisation and Fmax"},
+        {k:"Coverage",todo:"Add cocotb test count and pass summary"}],
+      reflection:null, next:"Design verification is in progress." } },
+
+  { slug:"qspi-xip", art:"flash", title:"QSPI flash controller with XIP", where:"QSPI · Internship", status:"With DV",
+    link:"https://github.com/ayush130305/AXI-QSPI-Controller-with-AXI-Wrapper",
+    summary:"AXI4-Lite QSPI controller with a CDC bridge and execute-in-place path, configured at run time for any flash chip. Booted PicoRV32 from flash on Basys 3.",
+    tags:["CDC","XIP","Verilator"],
+    cs:{
+      outcome:"Designed and verified a QSPI flash controller that lets a RISC-V CPU boot and execute code directly from external flash over AXI4-Lite.",
+      role:"RTL design, verification, hardware bring-up", dates:"2026", context:"Internship",
+      diagram:[{t:"CPU",s:"PicoRV32 · AXI4-Lite"},{t:"AXI4-Lite slave",s:"regs + XIP window",hi:1},{t:"CDC bridge",s:"bus ↔ flash clock",hi:1},{t:"QSPI engine",s:"run-time configured",hi:1},{t:"Flash",s:"any QSPI NOR"}],
+      caption:"Requests cross from the CPU bus clock to the flash clock through a CDC bridge before reaching the QSPI engine.",
+      glance:{
+        challenge:"Give a CPU on an AXI4-Lite bus execute-in-place access to external QSPI flash in its own clock domain, without hardcoding any one flash part.",
+        contribution:"AXI4-Lite slave, QSPI engine, clock-domain-crossing bridge, XIP read path and run-time flash configuration.",
+        result:"Full regression passing on two simulators; PicoRV32 booted from flash on a Basys 3; handed to DV.",
+        stack:"SystemVerilog · Icarus Verilog 12 · Verilator 5 · Vivado · Basys 3"},
+      constraints:"The flash interface runs on its own clock, separate from the CPU bus, so every request and response crosses a clock domain. The core has to work with any external QSPI NOR flash rather than one specific part.",
+      decisions:[
+        "Split the design into a bus-side AXI4-Lite slave and a flash-side QSPI engine joined by a CDC bridge with pulse synchronisers.",
+        "Configure the flash at run time, the way a microcontroller identifies its flash, instead of baking in per-chip values.",
+        "Keep core logic, simulation and hardware-test files in separate folders so the core moves between boards without changes."],
+      implementation:"Register access and a memory-mapped XIP window share one AXI4-Lite port. In the Basys 3 demo the bitstream sits at 0x000000 and the program image at 0x300000, and the CPU fetches instructions straight from flash.",
+      verification:"The full regression suite passes on both Icarus Verilog 12.0 and Verilator 5.032. On hardware, PicoRV32 boots from flash on a Basys 3 (Artix-7 XC7A35T) and runs a seven-segment counter and an LED chase written in RV32I assembly.",
+      result:"Bring-up surfaced a real bug: the flash provisioning block was clocked at 100 MHz instead of the 50 MHz flash clock, so SCLK did not match. After the fix, reading back JEDEC ID 0xC2 (Macronix) confirmed the link. The core is now with DV.",
+      evidence:[
+        {k:"Hardware",t:"JEDEC ID 0xC2 read back from the on-board Macronix flash after the clock fix."},
+        {k:"Hardware",t:"PicoRV32 running a counter and LED chase from flash on Basys 3.",todo:"Add a photo or short clip"},
+        {k:"Simulation",t:"Regression passing on Icarus 12.0 and Verilator 5.032.",todo:"Add test count"},
+        {k:"Resources",todo:"Add utilisation and achieved flash clock"}],
+      reflection:null, next:"Hardware test on the Vaaman board with a Winbond W25Q128JV." } },
+
+  { slug:"riscv-platform", art:"core", title:"RISC-V platform", where:"Artix-7 · Trion T4", status:"Tested",
+    summary:"PicoRV32 booting from flash on Basys 3, plus PicoRV32 and the bit-serial SERV core on the smallest Trion. Both Zen cores contributed upstream.",
+    tags:["RISC-V","RV32I","SoC integration"],
+    cs:{
+      outcome:"Integrated and brought up RISC-V soft cores on two FPGA families, from flash-booting PicoRV32 on Artix-7 to PicoRV32 and SERV on the smallest Trion.",
+      role:"SoC integration, firmware, bring-up", dates:"2026", context:"Internship; Zen cores contributed upstream",
+      diagram:[{t:"Program",s:"RV32I binary"},{t:"Memory",s:"QSPI XIP or BRAM",hi:1},{t:"Core",s:"PicoRV32 · SERV",hi:1},{t:"Fabric",s:"Artix-7 · Trion T4"},{t:"Readout",s:"RP2350 · 7-seg · LEDs"}],
+      caption:"The same flow on both boards: a program in memory, a soft core in the fabric, and results read out through what each board provides.",
+      glance:{
+        challenge:"Fit working RISC-V systems onto small FPGAs and get programs in and results out through what each board offers.",
+        contribution:"PicoRV32 SoC with XIP boot on Basys 3; PicoRV32 with a block-RAM register-file wrapper and the bit-serial SERV core on Zen 4.",
+        result:"Self-tests pass on Zen 4; both cores contributed as examples to the Zen repository.",
+        stack:"Verilog · RV32I · Vivado · Efinity · RP2350"},
+      constraints:"The Zen 4 carries a Trion T4F81, a small fabric, so LUT count drove every choice. On Basys 3 the program had to come from QSPI flash rather than on-chip memory.",
+      decisions:[
+        "Ran PicoRV32 with every feature enabled first to see how far the T4 could be pushed.",
+        "Moved the register file into block RAM through a wrapper to free LUTs on Zen 4.",
+        "Added SERV, a bit-serial core, as the smallest RISC-V option for the same board."],
+      implementation:"Both Zen cores report back through the RP2350 that sits beside the FPGA on the board. Each repository holds only rtl, sim and emu folders so anyone can test from the repo directly.",
+      verification:"PicoRV32 self-test passes on Zen 4 (Trion T4F81), and SERV runs on Zen 4 with results read through the RP2350. On Basys 3, PicoRV32 runs RV32I programs straight from flash.",
+      result:"PicoRV32 and SERV are published as examples in the Zen repository, with an LZSS compressor running as PicoRV32 firmware as a further example.",
+      evidence:[
+        {k:"Resources",todo:"Add PicoRV32 LUT counts with and without the block-RAM wrapper"},
+        {k:"Resources",todo:"Add SERV LUT count on T4F81"},
+        {k:"Hardware",todo:"Add self-test output captured from the RP2350"}],
+      reflection:null, next:null } },
+
+  { slug:"compression-engine", art:"squeeze", title:"Compression engine", where:"Zen 4 · Trion T4", status:"Tested",
+    summary:"Lossless file compression, first as LZSS firmware on PicoRV32, then rebuilt as a pure RTL engine. Compress and decompress real files from the terminal.",
+    tags:["LZSS","Hardware engine","Architecture"],
+    cs:{
+      outcome:"Designed a lossless compression engine in RTL that compresses and decompresses real files through the Zen board, replacing an earlier firmware version.",
+      role:"Architecture, RTL, host tooling", dates:"Oct 2026", context:"Personal project, contributed to the Zen repository",
+      diagram:[{t:"PC",s:"reads and writes files"},{t:"RP2350",s:"block splitting",hi:1},{t:"LZSS engine",s:"pure RTL, no CPU",hi:1},{t:"RP2350",s:"reassembly"},{t:"Output",s:"compressed file"}],
+      caption:"The PC only moves bytes; the RP2350 splits the file into blocks and the FPGA engine does the compression.",
+      glance:{
+        challenge:"Compress a file losslessly on the board with the PC doing nothing but sending data and taking the result.",
+        contribution:"LZSS firmware on PicoRV32 as a first version, then a Verilog engine with no CPU, plus terminal compress and decompress commands.",
+        result:"Hardware engine tested with real files; both versions published as Zen examples.",
+        stack:"Verilog · C · Python · Efinity · Zen 4"},
+      constraints:"The PC only moves bytes. The RP2350 handles block splitting and talks to the FPGA, and the FPGA does the compression.",
+      decisions:[
+        "Started with LZSS in C on PicoRV32 to get a working baseline quickly.",
+        "Rebuilt the compressor as a pure hardware engine once the flow worked, taking the CPU out of the data path.",
+        "Kept the host side to two terminal commands that report output location and sizes, leaving a UI for later."],
+      implementation:"compress FILE and decompress FILE stream data to the RP2350, which splits it into blocks for the FPGA engine and returns the result.",
+      verification:"The hardware engine was tested with real files on the board. The firmware version was tested separately on PicoRV32.",
+      result:"The work feeds Mnemo, a memory coprocessor in design that chooses between BDI, FPC and other codecs per block and allocates memory in place.",
+      evidence:[
+        {k:"Results",todo:"Add compression ratio and throughput for a few file types"},
+        {k:"Hardware",todo:"Add terminal output of a compress / decompress round trip"},
+        {k:"Resources",todo:"Add engine utilisation on T4F81"}],
+      reflection:null, next:"Mnemo: the full memory coprocessor, Basys 3 first with BRAM, then DRAM." } },
+
+  { slug:"zink", art:"link", title:"Zink — Zen Link bus", where:"Zen board · Internship", status:"Merged",
+    summary:"Register bus between the RP2350 and the Trion FPGA, so MicroPython reads and writes land directly on Verilog registers. Under 800 LUTs, and the default link for every Zen example.",
+    tags:["Protocol design","MicroPython","Efinity"] },
+
+  { slug:"tinyml-fpga", art:"net", title:"tinyml-fpga", where:"Zen 4 · Apache-2.0", status:"Open source", link:"https://github.com/ayush130305/TinyML-fpga",
+    summary:"Vendor-neutral TinyML inference for FPGAs: train on the PC, run on the MCU with the fabric doing the math. Demonstrated live on motion classification from a BMI323 IMU.",
+    tags:["Edge AI","INT8","Python"] },
+
+  { slug:"zen-boy", art:"handheld", title:"Zen Boy handheld", where:"Zen 8 · T8F81", status:"Private", muted:true,
+    summary:"A handheld where every game is FPGA logic and the RP2350 draws to a 2.8\" SPI TFT. Nine game bitstreams in flash, picked from a boot menu, plus a live OV7670 camera app, in a 3D-printed case.",
+    tags:["Game logic in RTL","SPI TFT","Bitstream switching"] }
+];
+
+const MORE = [
+  {title:"pwm8_spi", where:"SCL 1.2 µm · in design", c:"silicon protocol",
+    text:"My second chip: an SPI-programmable 8-channel PWM controller with 8-bit duty and the SPI logic on its own SCLK domain. Built by hand, every flow step run myself."},
+  {title:"aes-engine", where:"Zen 4 · tested", c:"engine",
+    text:"AES-128 entirely in RTL over Zink. Passes FIPS-197 ECB and SP 800-38A CTR self-tests on hardware, with a file encrypt and decrypt tool."},
+  {title:"Camera to VGA with Sobel", where:"Zen · simulated", c:"engine",
+    text:"OV7670 frames buffered in dual-port BRAM and streamed as 25 MHz VGA, with a 3×3 Sobel edge detector as the second stage."},
+  {title:"PicoRV32 XIP boot demo", where:"Basys 3 · tested", c:"cpu protocol", link:"https://github.com/ayush130305/PicoRV32-XIP-Boot-Demonstration-Basys-3",
+    text:"PicoRV32 booting straight from QSPI flash through my controller, running RV32I assembly. Bring-up caught a clock-domain bug, confirmed by JEDEC ID readback."},
+  {title:"UART to SPI/I2C bridge", where:"Basys 3 · tested", c:"protocol", link:"https://github.com/ayush130305/UART_I2C_SPI_bridge",
+    text:"Debug bridge verified in Icarus and XSim and tested on hardware with an Arduino Uno."},
+  {title:"Mnemo", where:"SystemVerilog · in design", c:"engine", link:"https://github.com/ayush130305/Mnemo",
+    text:"A memory coprocessor that compresses, allocates and decompresses in place, picking BDI, FPC or other codecs per block, with a learning loop that tunes allocation."},
+  {title:"3-stage pipelined 8-bit CPU", where:"Verilog · complete", c:"cpu", link:"https://github.com/ayush130305/3SP-8-bit-CPU-",
+    text:"Single-cycle interview task, extended to a 16-bit ISA, then pipelined with forwarding and hazard handling."},
+  {title:"FPGA digit recognition", where:"Basys 3 · complete", c:"engine",
+    text:"MNIST CNN inference on Artix-7 with input over UART and the result on the seven-segment display."}
+];
+
+const RECOGNITION = [["AIR 1 · Asia Rank 4","CanSat 2026"],["National Champions","ISRO 2025 · DJS Arya"],["Published paper","IJMOT · RF antenna"],["First tape-out","Silicon No. OS0084"]];
+const TOOLS = [["HDL","SystemVerilog, Verilog"],["Verify","cocotb, Icarus, Verilator, XSim"],["Implement","Vivado, Efinity, Yosys, OpenLane"],["Buses","AXI4-Lite, I3C, I2C, SPI, QSPI"],["Software","Python, C, MicroPython, RV32I"]];
+
+/* ===================== COMPONENTS ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const todo = t => `<span class="todo">${esc(t)}</span>`;
+const pad = n => String(n).padStart(2,"0");
+const caseStudies = () => FEATURED.filter(p => p.cs);
+const artSvg = k => `<svg viewBox="0 0 320 160" fill="none" aria-hidden="true">${ART[k]}</svg>`;
+
+let dgN = 0;
+/* System diagram drawn from a node list: "h" for wide screens, "v" for phones */
+function diagram(nodes, dir, label){
+  const id = "ah"+(++dgN), n = nodes.length; let w,h,body="";
+  const box=(x,y,W,H,nd,ty,sy)=>
+    `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" fill="var(--bg)" stroke="${nd.hi?"var(--accent)":"var(--fg)"}" stroke-width="${nd.hi?1.6:1}"/>`+
+    `<text x="${x+14}" y="${y+ty}" font-family="Geist, sans-serif" font-size="13.5" font-weight="600" fill="var(--fg)">${esc(nd.t)}</text>`+
+    `<text x="${x+14}" y="${y+sy}" font-family="Geist Mono, monospace" font-size="11" fill="var(--muted)">${esc(nd.s)}</text>`;
+  if(dir==="h"){ const W=164,H=64,G=34,P=4; w=P*2+n*W+(n-1)*G; h=H+P*2;
+    nodes.forEach((nd,i)=>{const x=P+i*(W+G); body+=box(x,P,W,H,nd,27,47);
+      if(i<n-1) body+=`<line x1="${x+W}" y1="${P+H/2}" x2="${x+W+G-3}" y2="${P+H/2}" stroke="var(--fg)" stroke-width="1" marker-end="url(#${id})"/>`;});
+  } else { const W=260,H=52,G=20,P=4; w=W+P*2; h=P*2+n*H+(n-1)*G;
+    nodes.forEach((nd,i)=>{const y=P+i*(H+G); body+=box(P,y,W,H,nd,22,40);
+      if(i<n-1) body+=`<line x1="${P+W/2}" y1="${y+H}" x2="${P+W/2}" y2="${y+H+G-3}" stroke="var(--fg)" stroke-width="1" marker-end="url(#${id})"/>`;});
+  }
+  const st = dir==="h" ? `min-width:${Math.round(w*.8)}px;display:block` : `max-width:${w+40}px;display:block;margin:0 auto`;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="${st}" role="img" aria-label="${esc(label)}"><defs><marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--fg)"/></marker></defs>${body}</svg>`;
+}
+
+const Card = p => {
+  const href = p.cs ? `#${p.slug}` : p.link;
+  const title = href ? `<a href="${href}"${p.cs?"":' target="_blank" rel="noopener"'}>${esc(p.title)}${p.cs?"":" ↗"}</a>` : esc(p.title);
+  return `<article class="card">
+    <div class="art">${artSvg(p.art)}</div>
+    <div class="cbody">
+      <div class="cmeta"><span>${esc(p.where)}</span><span${p.muted?"":' class="st"'}>${esc(p.status)}</span></div>
+      <h3>${title}</h3>
+      <p>${esc(p.summary)}</p>
+      ${p.linkTodo?`<div>${todo(p.linkTodo)}</div>`:""}
+      <div class="chips">${p.tags.map(t=>`<span>${esc(t)}</span>`).join("")}${p.cs?'<span class="cs">Case study →</span>':""}</div>
+    </div>
+  </article>`;
+};
+
+const Row = r => `<li class="row" data-c="${r.c}">
+  <h4>${r.link?`<a href="${r.link}" target="_blank" rel="noopener">${esc(r.title)}</a><span class="arr">↗</span>`:esc(r.title)}</h4><span class="where">${esc(r.where)}</span>
+  <p>${esc(r.text)}</p>
+</li>`;
+
+/* ===================== PAGES ===================== */
+function Home(){
+  return `<section>
+    <p class="lede">I take digital hardware from spec to silicon. <em>Protocol IP, soft CPUs, crypto and compression engines, and the board bring-up that proves they work.</em></p>
+    <div class="numbers">
+      <div><b>1</b><span>chip submitted for fab</span></div>
+      <div><b>3</b><span>IP cores</span></div>
+      <div><b>2</b><span>RISC-V cores on Trion</span></div>
+      <div><b>AIR 1</b><span>CanSat 2026</span></div>
+    </div>
+  </section>
+
+  <section id="featured">
+    <h2 class="eyebrow"><span>Featured</span><span>${pad(FEATURED.length)}</span></h2>
+    <div class="cards">${FEATURED.map(Card).join("")}</div>
+  </section>
+
+  <section id="sec-more">
+    <h2 class="eyebrow"><span>More work</span><span id="cnt">${pad(MORE.length)}</span></h2>
+    <div class="filters" role="group" aria-label="Filter work">
+      ${[["all","All"],["silicon","Silicon"],["cpu","CPUs"],["engine","Engines"],["protocol","Protocols"]].map(([f,l],i)=>`<button id="f-${f}" type="button" data-f="${f}" aria-pressed="${i===0}">${l}</button>`).join("")}
+    </div>
+    <ul class="index">${MORE.map(Row).join("")}</ul>
+  </section>
+
+  <section id="sec-about" class="split">
+    <div>
+      <h2 class="eyebrow"><span>Recognition</span></h2>
+      <ul class="list">${RECOGNITION.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}</ul>
+    </div>
+    <div>
+      <h2 class="eyebrow"><span>Tools</span></h2>
+      <dl class="tools">${TOOLS.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="eyebrow"><span>Contact</span></h2>
+    <ul class="list">
+      <li><b>GitHub</b><span><a href="${PROFILE.github}" target="_blank" rel="noopener">github.com/ayush130305 ↗</a></span></li>
+      <li><b>Email</b><span>${PROFILE.email?esc(PROFILE.email):todo("Add email")}</span></li>
+      <li><b>LinkedIn</b><span>${PROFILE.linkedin?`<a href="${PROFILE.linkedin}" target="_blank" rel="noopener">Profile ↗</a>`:todo("Add LinkedIn URL")}</span></li>
+      <li><b>Résumé</b><span>${PROFILE.resume?`<a href="${PROFILE.resume}" target="_blank" rel="noopener">Download ↗</a>`:todo("Add résumé link")}</span></li>
+      <li><b>Based in</b><span>${esc(PROFILE.location)}</span></li>
+    </ul>
+  </section>
+
+  <footer><span>Ayush Jain · Mumbai</span><span>2026</span></footer>`;
+}
+
+function CaseStudy(p){
+  const c = p.cs, all = caseStudies(), k = all.indexOf(p), prev = all[(k-1+all.length)%all.length], next = all[(k+1)%all.length];
+  const nar = (l,h) => `<div class="nar"><span>${l}</span><div>${h}</div></div>`;
+  return `<section class="cs-top">
+    <a class="back" href="#home">← All work</a>
+    <span class="cs-kicker">Case study ${pad(k+1)} of ${pad(all.length)} · ${esc(p.where)}</span>
+    <h2 class="cs-title">${esc(p.title)}</h2>
+    <p class="cs-out">${esc(c.outcome)}</p>
+    <div class="cs-art"><div class="art">${artSvg(p.art)}</div></div>
+    <dl class="meta">
+      <div><dt>Role</dt><dd>${esc(c.role)}</dd></div>
+      <div><dt>Dates</dt><dd>${esc(c.dates)}</dd></div>
+      <div><dt>Status</dt><dd>${esc(p.status)}</dd></div>
+      <div><dt>Context</dt><dd>${esc(c.context)}</dd></div>
+    </dl>
+    ${p.link?`<div><a class="btn" href="${p.link}" target="_blank" rel="noopener">Repository ↗</a></div>`:""}
+  </section>
+
+  <section>
+    <h3 class="eyebrow"><span>At a glance</span></h3>
+    <dl class="glance">
+      <div><dt>Challenge</dt><dd>${esc(c.glance.challenge)}</dd></div>
+      <div><dt>Contribution</dt><dd>${esc(c.glance.contribution)}</dd></div>
+      <div><dt>Result</dt><dd>${esc(c.glance.result)}</dd></div>
+      <div><dt>Stack</dt><dd>${esc(c.glance.stack)}</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h3 class="eyebrow"><span>System view</span><span>Fig. 1</span></h3>
+    <figure class="dgm">
+      <div class="dg-wrap dg-h">${diagram(c.diagram,"h",p.title+" system diagram")}</div>
+      <div class="dg-v">${diagram(c.diagram,"v",p.title+" system diagram")}</div>
+      <figcaption><span style="max-width:62ch">${esc(c.caption)}</span>
+        <span class="legend"><span><i></i>Designed here</span><span><i class="x"></i>External</span></span></figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h3 class="eyebrow"><span>Engineering narrative</span></h3>
+    ${nar("Constraints",`<p>${esc(c.constraints)}</p>`)}
+    ${nar("Decisions",`<ol class="dec">${c.decisions.map((d,i)=>`<li><b>D${i+1}</b><span>${esc(d)}</span></li>`).join("")}</ol>`)}
+    ${nar("Implementation",`<p>${esc(c.implementation)}</p>`)}
+    ${nar("Verification",`<p>${esc(c.verification)}</p>`)}
+    ${nar("Result",`<p>${esc(c.result)}</p>`)}
+  </section>
+
+  <section>
+    <h3 class="eyebrow"><span>Evidence</span><span>${pad(c.evidence.length)}</span></h3>
+    <div class="evid">${c.evidence.map(e=>`<figure class="fig"><span class="k">${esc(e.k)}</span>${e.t?`<p>${esc(e.t)}</p>`:""}${e.todo?todo(e.todo):""}</figure>`).join("")}</div>
+  </section>
+
+  <section>
+    <h3 class="eyebrow"><span>Reflection &amp; next</span></h3>
+    ${nar("Reflection", c.reflection?`<p>${esc(c.reflection)}</p>`:todo("Add lessons learned and what you'd change next time"))}
+    ${nar("Next", c.next?`<p>${esc(c.next)}</p>`:todo("Add the next iteration"))}
+    <nav class="pn" aria-label="More case studies" style="margin-top:28px">
+      <a href="#${prev.slug}"><span class="k">← Previous</span><span class="t">${esc(prev.title)}</span></a>
+      <a href="#${next.slug}"><span class="k">Next →</span><span class="t">${esc(next.title)}</span></a>
+    </nav>
+  </section>
+
+  <footer><span>Ayush Jain · Mumbai</span><span>2026</span></footer>`;
+}
+
+/* ===================== BEHAVIOUR ===================== */
+function bindFilters(){
+  const btns=document.querySelectorAll(".filters button"), rows=document.querySelectorAll(".row"), cnt=$("#cnt");
+  btns.forEach(b=>b.addEventListener("click",()=>{
+    let n=0; btns.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    rows.forEach(r=>{const s=b.dataset.f==="all"||r.dataset.c.split(" ").includes(b.dataset.f); r.hidden=!s; if(s)n++;});
+    if(cnt) cnt.textContent=pad(n);
+  }));
+}
+
+function route(){
+  const r = location.hash.slice(1) || "home";
+  const p = FEATURED.find(x=>x.slug===r && x.cs);
+  $("#app").innerHTML = p ? CaseStudy(p) : Home();
+  bindFilters();
+  document.querySelectorAll("nav.toc a").forEach(a=>a.setAttribute("aria-current", String(!p && a.dataset.r===(["more-work","about"].includes(r)?r:"home"))));
+  const target = r==="more-work" ? "#sec-more" : r==="about" ? "#sec-about" : null;
+  if (target) $(target).scrollIntoView(); else window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
