@@ -24,10 +24,29 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .todo{display:inline-block;font:400 11.5px/1.5 var(--mono);color:var(--accent);border:1px dashed var(--accent);border-radius:6px;padding:3px 8px;background:var(--bg)}
 .todo::before{content:"TO FILL · "}
 
-.shell{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:300px minmax(0,1fr);gap:72px;padding-block:80px 120px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+.shell{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:280px minmax(0,1fr);gap:64px;padding-block:56px 96px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+
+/* Top header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar::before{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--m1) 0 25%,var(--poly) 25% 50%,var(--diff) 50% 75%,var(--accent) 75%)}
+.topbar .in{max-width:1480px;margin:0 auto;height:60px;display:flex;align-items:center;gap:20px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+.brand{display:inline-flex;align-items:center;gap:10px;font:500 13px/1 var(--mono);letter-spacing:.02em;white-space:nowrap;min-height:44px}
+.brand svg{width:24px;height:24px;color:var(--fg)}
+.tnav{display:flex;align-items:center;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.tnav::-webkit-scrollbar{display:none}
+.tnav a{font:400 13px/1 var(--mono);color:var(--muted);padding:10px 12px;border-radius:6px;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;transition:color .15s,background .15s}
+.tnav a::before{content:"";width:6px;height:6px;background:var(--accent);opacity:0;transition:opacity .15s}
+.tnav a:hover{color:var(--fg)}
+.tnav a[aria-current="true"]{color:var(--fg);background:var(--panel)}
+.tnav a[aria-current="true"]::before{opacity:1}
+.tnav .sep{width:1px;height:20px;background:var(--line);margin:0 8px;flex:none}
+.tnav .btn{padding:9px 12px;min-height:36px}
+.tnav .btn::before{display:none}
+.tnav .btn.primary{color:var(--bg)}
 
 /* Rail */
-aside{position:sticky;top:calc(80px + env(safe-area-inset-top,0px));align-self:start;display:flex;flex-direction:column;gap:28px}
+aside{position:sticky;top:calc(116px + env(safe-area-inset-top,0px));align-self:start;display:flex;flex-direction:column;gap:28px}
 .mark{width:40px;height:40px;color:var(--fg);display:block}
 aside h1{font-weight:600;font-size:34px;line-height:1.05;letter-spacing:-.035em;margin:0}
 .tag{color:var(--muted);margin:10px 0 0;font-size:15px;line-height:1.5;text-wrap:pretty}
@@ -45,7 +64,8 @@ nav.toc a:hover::before,nav.toc a[aria-current="true"]::before{width:28px;backgr
 .btn.primary:hover{opacity:.88}
 
 /* Main */
-main{min-width:0;display:flex;flex-direction:column;gap:96px}
+main{min-width:0;display:flex;flex-direction:column;gap:88px}
+main section{scroll-margin-top:calc(88px + env(safe-area-inset-top,0px))}
 .lede{font-size:clamp(22px,2.4vw,28px);line-height:1.35;letter-spacing:-.02em;font-weight:500;margin:0;max-width:30ch;text-wrap:balance}
 .lede em{font-style:normal;color:var(--muted)}
 .numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:44px;padding-top:24px;border-top:1px solid var(--line)}
@@ -57,7 +77,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:96px}
 .numbers>div:nth-child(2){border-color:var(--poly)}.numbers>div:nth-child(3){border-color:var(--diff)}.numbers>div:nth-child(4){border-color:var(--accent)}
 
 /* Drawn cards */
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
 .card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);transition:border-color .2s,transform .2s}
 .card:hover{border-color:color-mix(in srgb,var(--fg) 35%,var(--line));transform:translateY(-2px)}
 .art{position:relative;aspect-ratio:16/8;max-width:100%;background-color:var(--panel);background-image:radial-gradient(var(--grid) 1px,transparent 1.3px);background-size:12px 12px;display:grid;place-items:center;color:var(--fg)}
@@ -155,6 +175,12 @@ footer{font:400 12px/1.6 var(--mono);color:var(--faint);display:flex;justify-con
   .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
+  .topbar .in{gap:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .brand span{display:none}
+  .tnav a{padding:10px 9px}
+  .tnav .sep,.tnav .btn{display:none}
+  .tnav a{font-size:12.5px;padding:10px 8px;gap:6px}
+  .tnav a:not([aria-current="true"])::before{display:none}
   .shell{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
   .cards,.split,.glance,.evid,.pn{grid-template-columns:1fr}
   .pn a:last-child{text-align:left}
@@ -169,27 +195,28 @@ footer{font:400 12px/1.6 var(--mono);color:var(--faint);display:flex;justify-con
 </head>
 <body>
 
+<header class="topbar">
+  <div class="in">
+    <a class="brand" href="#home" aria-label="Ayush Jain, home"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="3" stroke="currentColor" stroke-width="2.4"/><rect x="15" y="15" width="10" height="10" rx="1" fill="var(--accent)"/><path d="M14 4v5M20 4v5M26 4v5M14 31v5M20 31v5M26 31v5M4 14h5M4 20h5M4 26h5M31 14h5M31 20h5M31 26h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>AYUSH JAIN</span></a>
+    <nav class="tnav" aria-label="Sections">
+      <a href="#work" data-s="work">Work</a>
+      <a href="#projects" data-s="projects">Projects</a>
+      <a href="#about" data-s="about">About</a>
+      <a href="#contact" data-s="contact">Contact</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="btn" href="Ayush_Jain_Resume.pdf" target="_blank" rel="noopener">Résumé ↗</a>
+      <a class="btn primary gh" href="https://github.com/ayush130305" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
 <div class="shell">
 <aside>
-  <a href="#home" aria-label="Home"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-    <rect x="9" y="9" width="22" height="22" rx="3" stroke="currentColor" stroke-width="2"/>
-    <rect x="15" y="15" width="10" height="10" rx="1" fill="var(--accent)"/>
-    <path d="M14 4v5M20 4v5M26 4v5M14 31v5M20 31v5M26 31v5M4 14h5M4 20h5M4 26h5M31 14h5M31 20h5M31 26h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-  </svg></a>
   <div>
     <h1>Ayush Jain</h1>
     <p class="tag">RTL and FPGA engineer. FPGA Developer Intern, final-year EXTC (VLSI Honours) at DJSCE Mumbai.</p>
   </div>
   <span class="status"><i></i>Graduating May 2027</span>
-  <nav class="toc" aria-label="Sections">
-    <a href="#home" data-r="home">Featured</a>
-    <a href="#more-work" data-r="more-work">More work</a>
-    <a href="#about" data-r="about">About &amp; contact</a>
-  </nav>
-  <div class="ext">
-    <a class="btn primary" href="https://github.com/ayush130305" target="_blank" rel="noopener">GitHub ↗</a>
-    <a class="btn" href="#about">Contact</a>
-  </div>
 </aside>
 
 <main id="app"></main>
@@ -428,13 +455,13 @@ function Home(){
     </div>
   </section>
 
-  <section id="featured">
+  <section id="sec-work">
     <h2 class="eyebrow"><span>Featured</span><span>${pad(FEATURED.length)}</span></h2>
     <div class="cards">${FEATURED.map(Card).join("")}</div>
   </section>
 
-  <section id="sec-more">
-    <h2 class="eyebrow"><span>More work</span><span id="cnt">${pad(MORE.length)}</span></h2>
+  <section id="sec-projects">
+    <h2 class="eyebrow"><span>More projects</span><span id="cnt">${pad(MORE.length)}</span></h2>
     <div class="filters" role="group" aria-label="Filter work">
       ${[["all","All"],["silicon","Silicon"],["cpu","CPUs"],["engine","Engines"],["protocol","Protocols"]].map(([f,l],i)=>`<button id="f-${f}" type="button" data-f="${f}" aria-pressed="${i===0}">${l}</button>`).join("")}
     </div>
@@ -452,7 +479,7 @@ function Home(){
     </div>
   </section>
 
-  <section>
+  <section id="sec-contact">
     <h2 class="eyebrow"><span>Contact</span></h2>
     <ul class="list">
       <li><b>GitHub</b><span><a href="${PROFILE.github}" target="_blank" rel="noopener">github.com/ayush130305 ↗</a></span></li>
@@ -470,7 +497,7 @@ function CaseStudy(p){
   const c = p.cs, all = caseStudies(), k = all.indexOf(p), prev = all[(k-1+all.length)%all.length], next = all[(k+1)%all.length];
   const nar = (l,h) => `<div class="nar"><span>${l}</span><div>${h}</div></div>`;
   return `<section class="cs-top">
-    <a class="back" href="#home">← All work</a>
+    <a class="back" href="#work">← All work</a>
     <span class="cs-kicker">Case study ${pad(k+1)} of ${pad(all.length)} · ${esc(p.where)}</span>
     <h2 class="cs-title">${esc(p.title)}</h2>
     <p class="cs-out">${esc(c.outcome)}</p>
@@ -546,10 +573,22 @@ function route(){
   const p = FEATURED.find(x=>x.slug===r && x.cs);
   $("#app").innerHTML = p ? CaseStudy(p) : Home();
   bindFilters();
-  document.querySelectorAll("nav.toc a").forEach(a=>a.setAttribute("aria-current", String(!p && a.dataset.r===(["more-work","about"].includes(r)?r:"home"))));
-  const target = r==="more-work" ? "#sec-more" : r==="about" ? "#sec-about" : null;
-  if (target) $(target).scrollIntoView(); else window.scrollTo(0,0);
+  const sec = SECTIONS.includes(r) ? r : null;
+  if (sec) $("#sec-"+sec).scrollIntoView(); else window.scrollTo(0,0);
+  spy(p ? "work" : null);
 }
+const SECTIONS=["work","projects","about","contact"];
+/* Highlights the header link for the section in view */
+function spy(force){
+  let cur = force;
+  if (!cur){
+    cur = "work";
+    SECTIONS.forEach(id=>{ const el=$("#sec-"+id); if(el && el.getBoundingClientRect().top < 140) cur=id; });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = "contact";
+  }
+  document.querySelectorAll(".tnav a[data-s]").forEach(a=>a.setAttribute("aria-current", String(a.dataset.s===cur)));
+}
+window.addEventListener("scroll", ()=>{ if(!FEATURED.some(x=>x.cs && location.hash==="#"+x.slug)) spy(); }, {passive:true});
 window.addEventListener("hashchange", route);
 route();
 </script>
