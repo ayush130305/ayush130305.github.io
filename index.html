@@ -46,7 +46,21 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tnav .btn.primary{color:var(--bg)}
 
 /* Rail */
-aside{position:sticky;top:calc(116px + env(safe-area-inset-top,0px));align-self:start;display:flex;flex-direction:column;gap:28px}
+aside{position:sticky;top:calc(96px + env(safe-area-inset-top,0px));align-self:start;display:flex;flex-direction:column;gap:22px;max-height:calc(100vh - 116px - env(safe-area-inset-top,0px));overflow-y:auto;scrollbar-width:none;padding-bottom:8px}
+aside::-webkit-scrollbar{display:none}
+.rb{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.rb .k{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.rb .k::before{content:"";width:6px;height:6px;background:var(--layer,var(--accent))}
+.rb b{font-weight:600;font-size:14.5px;letter-spacing:-.01em;line-height:1.35}
+.rb .s{font-size:13.5px;color:var(--muted);line-height:1.45}
+.rb .d{font:400 11.5px/1.4 var(--mono);color:var(--muted)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.pair div{border-left:2px solid var(--layer,var(--accent));padding-left:10px}
+.pair strong{display:block;font-weight:600;font-size:17px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pair span{font:400 11px/1.3 var(--mono);color:var(--muted)}
+.rails{display:flex;flex-direction:column;gap:22px}
+.rlink{font:500 12.5px/1 var(--mono);color:var(--accent);display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.rlink:hover{text-decoration:underline;text-underline-offset:3px}
 .mark{width:40px;height:40px;color:var(--fg);display:block}
 aside h1{font-weight:600;font-size:34px;line-height:1.05;letter-spacing:-.035em;margin:0}
 .tag{color:var(--muted);margin:10px 0 0;font-size:15px;line-height:1.5;text-wrap:pretty}
@@ -170,7 +184,8 @@ footer{font:400 12px/1.6 var(--mono);color:var(--faint);display:flex;justify-con
 
 @media (max-width:920px){
   .shell{grid-template-columns:1fr;gap:56px;padding-block:48px 80px}
-  aside{position:static}
+  aside{position:static;max-height:none;overflow:visible}
+  .rails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
   nav.toc{display:none}
   .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -182,7 +197,7 @@ footer{font:400 12px/1.6 var(--mono);color:var(--faint);display:flex;justify-con
   .tnav a{font-size:12.5px;padding:10px 8px;gap:6px}
   .tnav a:not([aria-current="true"])::before{display:none}
   .shell{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
-  .cards,.split,.glance,.evid,.pn{grid-template-columns:1fr}
+  .cards,.split,.glance,.evid,.pn,.rails{grid-template-columns:1fr}
   .pn a:last-child{text-align:left}
   .numbers{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}
   main{gap:72px}
@@ -214,9 +229,35 @@ footer{font:400 12px/1.6 var(--mono);color:var(--faint);display:flex;justify-con
 <aside>
   <div>
     <h1>Ayush Jain</h1>
-    <p class="tag">RTL and FPGA engineer. FPGA Developer Intern, final-year EXTC (VLSI Honours) at DJSCE Mumbai.</p>
+    <p class="tag">RTL design, verification and FPGA engineer, based in Mumbai.</p>
   </div>
   <span class="status"><i></i>Graduating May 2027</span>
+  <div class="rails">
+    <div class="rb" style="--layer:var(--m1)">
+      <span class="k">Now</span>
+      <b>FPGA Developer Intern</b>
+      <span class="s">FPGA startup · RTL design, verification and board bring-up</span>
+      <span class="d">Jun 2026 – Present</span>
+    </div>
+    <div class="rb" style="--layer:var(--poly)">
+      <span class="k">Education</span>
+      <b>B.Tech, Electronics &amp; Telecommunication</b>
+      <span class="s">Honours in VLSI · Dwarkadas J. Sanghvi College of Engineering, Mumbai</span>
+      <span class="d">Class of 2027</span>
+      <div class="pair"><div style="--layer:var(--m1)"><strong>8.37</strong><span>CGPA / 10</span></div><div style="--layer:var(--diff)"><strong>9.0</strong><span>Honours GPA</span></div></div>
+    </div>
+    <div class="rb" style="--layer:var(--diff)">
+      <span class="k">Off the bench</span>
+      <b>Marathon runner</b>
+      <span class="s">Member of UltraZ, an invite-only running club</span>
+      <div class="pair"><div style="--layer:var(--poly)"><strong>3:58</strong><span>Full marathon</span></div><div style="--layer:var(--accent)"><strong>1:40</strong><span>Half marathon</span></div></div>
+    </div>
+    <div class="rb">
+      <span class="k">Résumé</span>
+      <span class="s">One page, updated Nov 2026</span>
+      <a class="rlink" href="Ayush_Jain_Resume.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
+    </div>
+  </div>
 </aside>
 
 <main id="app"></main>
