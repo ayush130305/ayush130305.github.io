@@ -386,7 +386,11 @@ const FEATURED = [
         {k:"Hardware",todo:"Add self-test output captured from the RP2350"}],
       reflection:null, next:null } },
 
-  { slug:"compression-engine", art:"squeeze", title:"Compression engine", where:"Efinix Trion T4", status:"Tested",
+  { slug:"zink", art:"link", title:"Zink — Zen Link bus", where:"RP2350 ↔ Trion · Internship", status:"Merged",
+    summary:"Register bus between an RP2350 and a Trion FPGA, so MicroPython reads and writes land directly on Verilog registers. Under 800 LUTs, and the default link for every board example.",
+    tags:["Protocol design","MicroPython","Efinity"] },
+
+  { slug:"compression-engine", hide:true, art:"squeeze", title:"Compression engine", where:"Efinix Trion T4", status:"Tested",
     summary:"Lossless file compression, first as LZSS firmware on PicoRV32, then rebuilt as a pure RTL engine. Compress and decompress real files from the terminal.",
     tags:["LZSS","Hardware engine","Architecture"],
     cs:{
@@ -423,8 +427,8 @@ const FEATURED = [
 ];
 
 const MORE = [
-  {title:"Zink — Zen Link bus", where:"RP2350 ↔ Trion · merged", c:"protocol",
-    text:"Register bus between an RP2350 and a Trion FPGA, so MicroPython reads and writes land directly on Verilog registers. Under 800 LUTs, and the default link for every board example."},
+  {title:"Compression engine", where:"Efinix Trion T4 · tested", c:"engine", link:"#compression-engine",
+    text:"Lossless file compression, first as LZSS firmware on PicoRV32, then rebuilt as a pure RTL engine. Compress and decompress real files from the terminal."},
   {title:"aes-engine", where:"Trion T4 · tested", c:"engine",
     text:"AES-128 entirely in RTL over Zink. Passes FIPS-197 ECB and SP 800-38A CTR self-tests on hardware, with a file encrypt and decrypt tool."},
   {title:"Camera to VGA with Sobel", where:"Trion T4 / T8 · simulated", c:"engine",
@@ -487,7 +491,7 @@ const Card = p => {
 };
 
 const Row = r => `<li class="row" data-c="${r.c}">
-  <h4>${r.link?`<a href="${r.link}" target="_blank" rel="noopener">${esc(r.title)}</a><span class="arr">↗</span>`:esc(r.title)}</h4><span class="where">${esc(r.where)}</span>
+  <h4>${r.link?(r.link[0]==="#"?`<a href="${r.link}">${esc(r.title)}</a><span class="arr">→</span>`:`<a href="${r.link}" target="_blank" rel="noopener">${esc(r.title)}</a><span class="arr">↗</span>`):esc(r.title)}</h4><span class="where">${esc(r.where)}</span>
   <p>${esc(r.text)}</p>
 </li>`;
 
@@ -504,8 +508,8 @@ function Home(){
   </section>
 
   <section id="sec-work">
-    <h2 class="eyebrow"><span>Featured</span><span>${pad(FEATURED.length)}</span></h2>
-    <div class="cards">${FEATURED.map(Card).join("")}</div>
+    <h2 class="eyebrow"><span>Featured</span><span>${pad(FEATURED.filter(p=>!p.hide).length)}</span></h2>
+    <div class="cards">${FEATURED.filter(p=>!p.hide).map(Card).join("")}</div>
   </section>
 
   <section id="sec-projects">
